@@ -1,0 +1,47 @@
+# Build & dev
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+.env
+.env.*
+*.log
+*.sqlite
+*.db
+
+# Git & editor
+.git/
+.gitignore
+.gitattributes
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Tests & docs
+tests/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+*.md
+docs/
+
+# Local & scratch
+node_modules/
+output/
+logs/
+output_db/
+scratch/
+
+# Misc
+*.orig
+*.bak
+Dockerfile*
+docker-compose*.yml
+docker-compose*.yaml

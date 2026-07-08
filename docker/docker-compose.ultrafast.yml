@@ -1,0 +1,90 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: lead_scraper
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d lead_scraper"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 3s
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api.fast
+    env_file:
+      - ../.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ../app:/app/app:delegated
+      - ../configs:/app/configs:delegated
+      - ../main.py:/app/main.py:delegated
+      - ../alembic.ini:/app/alembic.ini:delegated
+      - ../alembic:/app/alembic:delegated
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 3s
+
+  worker:
+    profiles: ["worker"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.worker.fast
+    env_file:
+      - ../.env
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ../app:/app/app:delegated
+      - ../configs:/app/configs:delegated
+      - ../main.py:/app/main.py:delegated
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 3s
+
+  flower:
+    profiles: ["ops"]
+    image: mher/flower:2.0.1
+    ports:
+      - "5555:5555"
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,39 @@
+FROM python:3.11-slim as builder
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    libpq-dev \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements/base.txt ./requirements/base.txt
+
+RUN pip install --no-cache-dir --prefix=/opt/app -r requirements/base.txt
+
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN useradd --create-home app && chown -R app:app /app
+
+COPY --from=builder /opt/app /opt/app
+
+ENV PATH=/opt/app/bin:$PATH \
+    PYTHONPATH=/app
+
+COPY . .
+
+RUN chown -R app:app /app
+USER app
+
+CMD ["celery", "-A", "app.core.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency", "2", "-Q", "scraping,enrichment,export,default"]
