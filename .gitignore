@@ -9,3 +9,77 @@ __pycache__/
 output/
 logs/
 *.log
+
+# ============================================
+# ENVIRONMENT FILES (NEVER COMMIT SECRETS!)
+# ============================================
+.env
+.env.*
+.env.local
+.env.production
+*.env
+!/.env.example
+
+# ============================================
+# SECRET FILES
+# ============================================
+secrets/
+*.key
+*.pem
+
+# ============================================
+# PYTHON
+# ============================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+ENV/
+.eggs/
+
+# ============================================
+# DOCKER
+# ============================================
+.docker/
+
+# ============================================
+# LOCAL DEVELOPMENT
+# ============================================
+*.local
+*.swp
+.idea/
+.vscode/
+.DS_Store
+
+# Environment files (NEVER COMMIT!)
+.env
+.env.*
+.env.local
+.env.production
+*.env
+!/.env.example
+
+# Secrets
+secrets/
+*.key
+*.pem
+.env.backup
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
